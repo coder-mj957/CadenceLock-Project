@@ -61,9 +61,10 @@ The repository includes a browser screenshot of the running interface. Add anoth
 
 ![CadenceLock enrollment progress](screenshots/enrollment-progress.png)
 
-![CadenceLock successful verification](screenshots/verification-result.png)
+![CadenceLock successful verification](screenshots/verification.png)
 
 ## Deploy
+link of website : https://cadencelock-project.vercel.app/
 
 This is a static site. You can deploy the repository directly to Vercel:
 
