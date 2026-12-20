@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="description" content="CadenceLock — a keystroke rhythm authenticator built with vanilla JavaScript." />
+  <title>CadenceLock — Keystroke Authenticator</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="CadenceLock home">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span>cadence<span class="brand-light">lock</span></span>
+    </a>
+    <div class="topbar-right">
+      <span class="local-badge"><span class="live-dot"></span> LOCAL AUTHENTICATION</span>
+      <a class="github-link" href="#how-it-works">How it works <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="top" class="page-wrap">
+    <section class="intro">
+      <div class="eyebrow"><span class="eyebrow-line"></span> SCRIPT WARS 2026 · TASK 01</div>
+      <h1>Your rhythm is<br /><span>your secret.</span></h1>
+      <p class="intro-copy">A passphrase is only half the key. CadenceLock learns the tiny pauses between your keystrokes and checks them every time you sign in.</p>
+      <div class="intro-meta">
+        <span><span class="meta-icon">⌁</span> Keystroke dynamics</span>
+        <span><span class="meta-icon">◷</span> High-resolution timing</span>
+        <span><span class="meta-icon">⌑</span> Stored on this device</span>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="CadenceLock authenticator">
+      <div class="workspace-main">
+        <div class="mode-switch" role="tablist" aria-label="Authentication mode">
+          <button class="mode-tab active" id="enrollTab" type="button" role="tab" aria-selected="true" aria-controls="enrollPanel" data-mode="enroll">
+            <span class="tab-number">01</span> Enroll rhythm
+          </button>
+          <button class="mode-tab" id="verifyTab" type="button" role="tab" aria-selected="false" aria-controls="verifyPanel" data-mode="verify">
+            <span class="tab-number">02</span> Verify identity
+          </button>
+        </div>
+
+        <section class="mode-panel" id="enrollPanel" role="tabpanel" aria-labelledby="enrollTab">
+          <div class="panel-heading">
+            <div>
+              <div class="section-kicker">PROFILE SETUP</div>
+              <h2>Teach us your cadence.</h2>
+              <p class="panel-subtitle">Type a phrase you can remember. We’ll learn its rhythm over three repetitions.</p>
+            </div>
+            <div class="step-counter" aria-label="Enrollment progress"><strong id="enrollCount">0</strong><span>/ 3</span></div>
+          </div>
+
+          <div class="progress-track" aria-label="Enrollment progress">
+            <div class="progress-fill" id="enrollProgress"></div>
+          </div>
+          <div class="progress-labels"><span>First sample</span><span>Third sample</span></div>
+
+          <form id="enrollForm" class="typing-form" autocomplete="off">
+            <label class="field-label" for="enrollInput"><span id="enrollPrompt">YOUR PASSPHRASE</span><span class="field-hint">Press Enter to record</span></label>
+            <div class="input-wrap">
+              <span class="input-lock" aria-hidden="true">⌘</span>
+              <input id="enrollInput" class="typing-input" type="text" maxlength="64" placeholder="Type something memorable…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="enrollHelp enrollMessage" />
+              <span class="input-status" aria-hidden="true">●</span>
+            </div>
+            <p class="field-help" id="enrollHelp">Use at least 2 characters. Type naturally; Backspace edits the last character.</p>
+            <div class="form-actions">
+              <button class="primary-button" type="submit"><span id="enrollButtonText">Record first sample</span><span aria-hidden="true">→</span></button>
+              <button class="quiet-button" type="button" id="resetEnrollButton">Start over</button>
+            </div>
+            <p class="inline-message" id="enrollMessage" role="status" aria-live="polite">Your first sample will set the passphrase.</p>
+          </form>
+
+          <div class="sample-strip" aria-label="Recorded enrollment samples">
+            <div class="sample-chip" id="sampleChip1"><span>01</span><b>Waiting</b></div>
+            <div class="sample-chip" id="sampleChip2"><span>02</span><b>Waiting</b></div>
+            <div class="sample-chip" id="sampleChip3"><span>03</span><b>Waiting</b></div>
+          </div>
+        </section>
+
+        <section class="mode-panel hidden" id="verifyPanel" role="tabpanel" aria-labelledby="verifyTab" hidden>
+          <div class="panel-heading">
+            <div>
+              <div class="section-kicker">ACCESS CHECK</div>
+              <h2>Prove your rhythm.</h2>
+              <p class="panel-subtitle" id="verifySubtitle">Type your enrolled passphrase with your usual rhythm.</p>
+            </div>
+            <div class="shield-icon" aria-hidden="true">✳</div>
+          </div>
+
+          <div class="profile-status" id="profileStatus">
+            <span class="status-icon" aria-hidden="true">!</span>
+            <span>No rhythm profile found. Complete enrollment first.</span>
+          </div>
+
+          <form id="verifyForm" class="typing-form" autocomplete="off">
+            <label class="field-label" for="verifyInput"><span>ENROLLED PASSPHRASE</span><span class="field-hint">Press Enter to verify</span></label>
+            <div class="input-wrap">
+              <span class="input-lock" aria-hidden="true">⌘</span>
+              <input id="verifyInput" class="typing-input" type="text" maxlength="64" placeholder="Type your passphrase…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="verifyHelp verifyMessage" />
+              <span class="input-status" aria-hidden="true">●</span>
+            </div>
+            <p class="field-help" id="verifyHelp">Pasting is disabled so the rhythm comes from your keystrokes.</p>
+            <div class="tolerance-control">
+              <div class="tolerance-heading"><label for="toleranceSlider">UNLOCK THRESHOLD</label><output id="toleranceValue" for="toleranceSlider">65%</output></div>
+              <input id="toleranceSlider" type="range" min="50" max="100" step="1" value="65" />
+              <div class="range-ends"><span>More forgiving</span><span>More strict</span></div>
+            </div>
+            <div class="form-actions">
+              <button class="primary-button" id="verifyButton" type="submit"><span>Verify cadence</span><span aria-hidden="true">→</span></button>
+              <button class="quiet-button" type="button" id="clearVerifyButton">Clear input</button>
+            </div>
+            <p class="inline-message" id="verifyMessage" role="status" aria-live="polite">Ready when you are.</p>
+          </form>
+          <button class="text-button danger-text" id="deleteProfileButton" type="button">Delete saved rhythm profile</button>
+        </section>
+      </div>
+
+      <aside class="visual-panel" aria-label="Live cadence visualization">
+        <div class="visual-topline"><span class="section-kicker">RHYTHM MONITOR</span><span class="monitor-live"><span class="live-dot"></span> LIVE</span></div>
+        <div class="visual-title-row"><h3>Cadence map</h3><span class="visual-symbol" aria-hidden="true">⌁</span></div>
+        <p class="visual-desc" id="visualDescription">Your rhythm profile will appear here after enrollment.</p>
+        <div class="legend-row"><span><i class="legend-dot expected-dot"></i> Expected</span><span><i class="legend-dot actual-dot"></i> Actual</span></div>
+        <div id="cadenceChart" class="cadence-chart" aria-live="polite">
+          <div class="empty-chart"><div class="empty-wave">⌁</div><span>Waiting for keystroke data</span><small>Record an enrollment sample to begin.</small></div>
+        </div>
+        <div class="score-card" id="scoreCard">
+          <div><span class="section-kicker">LATEST MATCH SCORE</span><div class="score-caption" id="scoreCaption">No attempt yet</div></div>
+          <div class="score-value" id="scoreValue">--<small>%</small></div>
+        </div>
+        <div class="visual-footnote"><span class="footnote-lock">◇</span><span>Timing data stays in your browser. No keystrokes are sent to a server.</span></div>
+      </aside>
+    </section>
+
+    <section class="lower-grid" id="how-it-works">
+      <article class="info-card">
+        <div class="info-index">01 / CAPTURE</div>
+        <div class="info-icon">⌁</div>
+        <h3>Measure the pauses.</h3>
+        <p>Each key press is timestamped with <code>performance.now()</code>, giving us precise inter-key intervals.</p>
+      </article>
+      <article class="info-card">
+        <div class="info-index">02 / LEARN</div>
+        <div class="info-icon">▤</div>
+        <h3>Build your baseline.</h3>
+        <p>Three samples are averaged into one rhythm profile and saved locally for the next visit.</p>
+      </article>
+      <article class="info-card">
+        <div class="info-index">03 / COMPARE</div>
+        <div class="info-icon">◉</div>
+        <h3>Check the cadence.</h3>
+        <p>A similarity score compares each new interval with your enrolled pattern. The threshold decides access.</p>
+      </article>
+    </section>
+
+    <section class="history-section">
+      <div class="history-heading"><div><div class="section-kicker">RECENT ACTIVITY</div><h2>Attempt history</h2></div><span class="history-count" id="historyCount">0 / 5</span></div>
+      <div class="history-list" id="historyList"><p class="history-empty">Your last five verification attempts will appear here.</p></div>
+    </section>
+
+    <footer class="footer"><span>CADENCELOCK <span class="footer-dot">·</span> SCRIPT WARS 2026</span><span>Built with HTML, CSS & vanilla JavaScript</span></footer>
+  </main>
+</body>
+</html>
